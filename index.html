@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calcolatore Risparmio Esternalizzazione</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Calcolatore Risparmio Dipendenti</h1>
+    <p>Analisi comparativa: gestione diretta vs. esternalizzazione</p>
+  </div>
+  <span class="badge-header">Demo Commerciale</span>
+</header>
+
+<main>
+  <div class="intro">
+    <h2>Quanto puoi risparmiare<br><em>esternalizzando il personale?</em></h2>
+    <p>Carica le buste paga e il modello F24 oppure inserisci i dati manualmente per ottenere in pochi secondi un'analisi dettagliata del risparmio ottenibile con l'esternalizzazione.</p>
+  </div>
+
+  <div class="tab-bar">
+    <button class="tab active" onclick="switchTab('upload')">📂 Carica documenti PDF</button>
+    <button class="tab" onclick="switchTab('manual')">✏️ Inserimento manuale</button>
+  </div>
+
+  <!-- TAB UPLOAD -->
+  <div class="tab-content active" id="tab-upload">
+    <div class="steps">
+      <div class="step-card">
+        <div class="step-label"><span class="step-num">1</span> Buste Paga</div>
+        <h3>Carica le buste paga</h3>
+        <p>Trascina o seleziona il PDF con tutte le buste paga dei dipendenti del mese.</p>
+        <div class="upload-zone" id="zone-buste"
+          onclick="document.getElementById('file-buste').click()"
+          ondragover="dragOver(event,'zone-buste')"
+          ondragleave="dragLeave(event,'zone-buste')"
+          ondrop="dropFile(event,'file-buste','zone-buste','list-buste','parsed-buste','status-buste')">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5">
+            <path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+          </svg>
+          <p><strong>Clicca per caricare</strong> o trascina qui<br>Formato PDF · Buste paga mensili</p>
+        </div>
+        <input type="file" id="file-buste" accept=".pdf" multiple
+          onchange="handleFile(this,'list-buste','parsed-buste','status-buste','buste')">
+        <div class="parsing-status" id="status-buste">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+            <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+          </svg>
+          Analisi documento in corso...
+        </div>
+        <div class="file-list" id="list-buste"></div>
+        <div class="parsed-values" id="parsed-buste"></div>
+      </div>
+
+      <div class="step-card">
+        <div class="step-label"><span class="step-num">2</span> Modello F24</div>
+        <h3>Carica il modello F24</h3>
+        <p>Carica il modello F24 del mese corrispondente per includere le imposte e i contributi versati.</p>
+        <div class="upload-zone" id="zone-f24"
+          onclick="document.getElementById('file-f24').click()"
+          ondragover="dragOver(event,'zone-f24')"
+          ondragleave="dragLeave(event,'zone-f24')"
+          ondrop="dropFile(event,'file-f24','zone-f24','list-f24','parsed-f24','status-f24')">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5">
+            <path d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z"/>
+          </svg>
+          <p><strong>Clicca per caricare</strong> o trascina qui<br>Formato PDF · Modello F24</p>
+        </div>
+        <input type="file" id="file-f24" accept=".pdf"
+          onchange="handleFile(this,'list-f24','parsed-f24','status-f24','f24')">
+        <div class="parsing-status" id="status-f24">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+            <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+          </svg>
+          Analisi documento in corso...
+        </div>
+        <div class="file-list" id="list-f24"></div>
+        <div class="parsed-values" id="parsed-f24"></div>
+      </div>
+    </div>
+
+    <div class="section-full">
+      <div class="step-label"><span class="step-num">3</span> Parametri costi</div>
+      <h3 style="margin-bottom:0.4rem; font-size:1rem;">Impostazioni calcolo</h3>
+      <p style="font-size:0.85rem; color:var(--grigio-testo); margin-bottom:1.2rem;">Personalizza i parametri dell'analisi.</p>
+      <div class="manual-grid">
+        <div class="campo">
+          <label>Costo consulente del lavoro (€/mese)</label>
+          <input type="number" id="u-consulente" value="280" min="0">
+          <span class="hint">Costo mensile per il commercialista/consulente</span>
+        </div>
+        <div class="campo">
+          <label>Costo esternalizzazione per dipendente (€/mese)</label>
+          <input type="number" id="u-costo-ext" value="400" min="0">
+          <span class="hint">Tariffa applicata dalla società di servizi</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB MANUALE -->
+  <div class="tab-content" id="tab-manual">
+    <div class="section-full">
+      <div class="step-label"><span class="step-num">1</span> Dati azienda</div>
+      <div class="manual-grid">
+        <div class="campo full-width">
+          <label>Ragione sociale</label>
+          <input type="text" id="m-azienda" placeholder="es. Steggi S.R.L." value="Steggi S.R.L.">
+        </div>
+        <div class="campo">
+          <label>Totale netto buste paga (€/mese)</label>
+          <input type="number" id="m-netto" placeholder="2674.00" value="2674">
+          <span class="hint">Somma di tutti i netti in busta paga</span>
+        </div>
+        <div class="campo">
+          <label>Totale F24 (€/mese)</label>
+          <input type="number" id="m-f24" placeholder="916.53" value="916.53">
+          <span class="hint">Saldo finale del modello F24</span>
+        </div>
+        <div class="campo">
+          <label>Costo consulente del lavoro (€/mese)</label>
+          <input type="number" id="m-consulente" placeholder="280" value="280">
+        </div>
+        <div class="campo">
+          <label>Costo esternalizzazione per dipendente (€/mese)</label>
+          <input type="number" id="m-costo-ext" placeholder="400" value="400">
+        </div>
+        <div class="campo workers-section">
+          <div class="workers-section">
+            <h4>Elenco dipendenti</h4>
+            <div id="workers-list">
+              <div class="worker-row">
+                <input type="text" placeholder="Nome cognome" value="Modesti Claudia">
+                <input type="text" placeholder="Mansione" value="Banchista">
+                <input type="number" placeholder="Netto €" value="1134">
+                <button class="btn-remove-worker" onclick="removeWorker(this)"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M6 18L18 6M6 6l12 12"/></svg></button>
+              </div>
+              <div class="worker-row">
+                <input type="text" placeholder="Nome cognome" value="Lerro Valentina">
+                <input type="text" placeholder="Mansione" value="Cameriere">
+                <input type="number" placeholder="Netto €" value="378">
+                <button class="btn-remove-worker" onclick="removeWorker(this)"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M6 18L18 6M6 6l12 12"/></svg></button>
+              </div>
+              <div class="worker-row">
+                <input type="text" placeholder="Nome cognome" value="Colombi Ivan">
+                <input type="text" placeholder="Mansione" value="Banchista">
+                <input type="number" placeholder="Netto €" value="686">
+                <button class="btn-remove-worker" onclick="removeWorker(this)"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M6 18L18 6M6 6l12 12"/></svg></button>
+              </div>
+              <div class="worker-row">
+                <input type="text" placeholder="Nome cognome" value="Caucci Filippo">
+                <input type="text" placeholder="Mansione" value="Banchista">
+                <input type="number" placeholder="Netto €" value="119">
+                <button class="btn-remove-worker" onclick="removeWorker(this)"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M6 18L18 6M6 6l12 12"/></svg></button>
+              </div>
+              <div class="worker-row">
+                <input type="text" placeholder="Nome cognome" value="Calce Marco David">
+                <input type="text" placeholder="Mansione" value="Banchista">
+                <input type="number" placeholder="Netto €" value="119">
+                <button class="btn-remove-worker" onclick="removeWorker(this)"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M6 18L18 6M6 6l12 12"/></svg></button>
+              </div>
+              <div class="worker-row">
+                <input type="text" placeholder="Nome cognome" value="Gentile Franco">
+                <input type="text" placeholder="Mansione" value="Banchista">
+                <input type="number" placeholder="Netto €" value="119">
+                <button class="btn-remove-worker" onclick="removeWorker(this)"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M6 18L18 6M6 6l12 12"/></svg></button>
+              </div>
+              <div class="worker-row">
+                <input type="text" placeholder="Nome cognome" value="Bruno Sandra">
+                <input type="text" placeholder="Mansione" value="Banchista">
+                <input type="number" placeholder="Netto €" value="119">
+                <button class="btn-remove-worker" onclick="removeWorker(this)"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M6 18L18 6M6 6l12 12"/></svg></button>
+              </div>
+            </div>
+            <button class="btn-add" onclick="addWorker()">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+              Aggiungi dipendente
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <button class="btn-calcola" onclick="calcolaRisparmio()">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+      <path d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 11h.01M12 11h.01M15 11h.01M9 14h.01M12 14h.01M15 14h.01M5 20h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v11a2 2 0 002 2z"/>
+    </svg>
+    Calcola risparmio
+  </button>
+
+  <!-- RISULTATI -->
+  <div id="risultati">
+    <div class="risultato-header">
+      <h2>Analisi completata</h2>
+      <p style="color:var(--grigio-testo); margin-top:6px; font-size:0.95rem;">Dati aggiornati al mese di riferimento</p>
+    </div>
+
+    <div id="banner-risparmio"></div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Costo attuale mensile</div>
+        <div class="kpi-value" id="kpi-attuale">—</div>
+        <div class="kpi-sub">Gestione diretta totale</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Costo con esternalizzazione</div>
+        <div class="kpi-value" id="kpi-esterno">—</div>
+        <div class="kpi-sub">Imponibile fattura mensile</div>
+      </div>
+      <div class="kpi-card highlight">
+        <div class="kpi-label">Risparmio mensile</div>
+        <div class="kpi-value" id="kpi-risparmio">—</div>
+        <div class="kpi-sub" id="kpi-risparmio-sub">—</div>
+      </div>
+    </div>
+
+    <div class="bar-container">
+      <h3>Confronto costi mensili</h3>
+      <div class="bar-group">
+        <div class="bar-label">
+          <span>Gestione diretta</span>
+          <span id="bar-label-attuale">—</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill rosso" id="bar-attuale" style="width:0%"></div></div>
+      </div>
+      <div class="bar-group">
+        <div class="bar-label">
+          <span>Con esternalizzazione (imponibile)</span>
+          <span id="bar-label-esterno">—</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill verde" id="bar-esterno" style="width:0%"></div></div>
+      </div>
+    </div>
+
+    <div class="dettaglio-table">
+      <h3>Dettaglio costo gestione diretta</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Voce di costo</th>
+            <th style="text-align:right">Importo</th>
+          </tr>
+        </thead>
+        <tbody id="tbody-dettaglio"></tbody>
+      </table>
+    </div>
+
+    <div class="dettaglio-table" id="tabella-dipendenti" style="display:none">
+      <h3>Dettaglio netto dipendenti</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Nome</th>
+            <th>Mansione</th>
+            <th style="text-align:right">Netto busta</th>
+          </tr>
+        </thead>
+        <tbody id="tbody-dipendenti"></tbody>
+      </table>
+    </div>
+
+    <div class="nota-bene">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+      <div>
+        <strong>Nota bene:</strong> Il costo dell'esternalizzazione è escluso IVA. L'IVA pagata (22%) è interamente detraibile per le imprese, rendendo il confronto effettivo ancora più favorevole. Sono inclusi nel servizio: sicurezza sul lavoro, visite mediche, supporto sindacale/legale e ricerca del personale.
+      </div>
+    </div>
+
+    <div style="text-align:center; margin-top:2rem;">
+      <button onclick="window.print()" style="background:var(--nero); color:white; border:none; border-radius:10px; padding:12px 24px; font-size:0.9rem; font-weight:600; cursor:pointer; font-family:'DM Sans',sans-serif;">
+        🖨️ Stampa / Salva PDF
+      </button>
+    </div>
+  </div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
